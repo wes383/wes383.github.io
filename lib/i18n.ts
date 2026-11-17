@@ -38,6 +38,7 @@ export type Dictionary = {
   notes: {
     /** The page's title and heading — and the introduction's link to it. */
     heading: string;
+    /** What its metadata says the list is. The page does not print it. */
     description: string;
     /** Back to the introduction, from the top of the list. */
     back: string;

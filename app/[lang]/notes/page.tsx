@@ -109,14 +109,13 @@ export default async function NotesPage({
         </div>
 
         {/* The skip link's landing point: past the row of controls, at the
-            title, where a reader — or a screen reader — wants to start. */}
+            title, where a reader — or a screen reader — wants to start. The
+            list follows the title directly: the page has nothing to explain
+            that the notes do not say themselves. */}
         <header id="content-start" tabIndex={-1} className="mt-8 mb-8">
           <h1 className="text-xl font-semibold tracking-tight">
             {dict.notes.heading}
           </h1>
-          <p className="mt-2 max-w-md text-sm leading-7 text-foreground-muted">
-            {dict.notes.description}
-          </p>
         </header>
 
         <ul className="space-y-8">
