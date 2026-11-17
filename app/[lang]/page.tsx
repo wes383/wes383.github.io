@@ -42,9 +42,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <div>
         {/* The skip link's landing point. There is no list below the controls
             to skip ahead to any more, so it is the introduction itself. */}
-        <section id="content-start" tabIndex={-1}>
+        <section id="content-start" tabIndex={-1} className="text-center">
           <h1 className="text-sm font-medium">{dict.home.heading}</h1>
-          <p className="mt-3 max-w-md text-sm leading-7 text-foreground-muted">
+          <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-foreground-muted">
             {/* The sentence and its list sit in the dictionary; the links
                 themselves are threaded in here, since a language punctuates a
                 list differently. */}
@@ -73,8 +73,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
         {/* The row a page carries whatever it says: the switches, and the way
             into the writing. The list used to sit below this row; it has a page
-            of its own now, and this is the link that leads there. */}
-        <div className="mt-4 flex items-center gap-6">
+            of its own now, and this is the link that leads there. It sits on
+            the same centre line as the sentence above it. */}
+        <div className="mt-4 flex items-center justify-center gap-6">
           <ThemeToggle labels={dict.theme} />
           <LanguageSwitcher
             to={other}
