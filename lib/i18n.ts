@@ -30,7 +30,17 @@ export type Dictionary = {
     separator: string;
     lastSeparator: string;
     findMeSuffix: string;
-    notes: string;
+  };
+  /**
+   * The list of notes: a page of its own, reached from the introduction and
+   * returned to from a note.
+   */
+  notes: {
+    /** The page's title and heading — and the introduction's link to it. */
+    heading: string;
+    description: string;
+    /** Back to the introduction, from the top of the list. */
+    back: string;
   };
   /**
    * What the feed calls itself and how it describes itself to a reader who has
@@ -68,7 +78,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       separator: ", ",
       lastSeparator: ", or ",
       findMeSuffix: ".",
-      notes: "Notes",
+    },
+    notes: {
+      heading: "Notes",
+      description: "Everything written here, newest first.",
+      back: "Back",
     },
     feed: { title: "Notes from Wes", description: "The notes live here." },
     note: {
@@ -97,7 +111,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       separator: "、",
       lastSeparator: " 或 ",
       findMeSuffix: " 上找到我。",
-      notes: "随笔",
+    },
+    notes: {
+      heading: "随笔",
+      description: "站内全部随笔，最新的在前。",
+      back: "返回",
     },
     feed: { title: "Wes 的随笔", description: "随笔在这里。" },
     note: {

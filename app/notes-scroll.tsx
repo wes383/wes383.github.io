@@ -6,12 +6,13 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 /**
  * Where the reader had got to in the list, remembered per language.
  *
- * The list is longer than a screen, and a reader who opened the seventh note
- * expects to come back to the seventh note. The router will not do it: a click
- * on "back" is a new navigation rather than a history move, so it scrolls the
- * new page's first node into view — which lands on the heading, not where the
- * reader was. `experimental.scrollRestoration` covers the other case, the
- * browser's own back button, and is left off for that reason.
+ * The list has a page of its own (`/[lang]/notes`) and is longer than a screen,
+ * and a reader who opened the seventh note expects to come back to the seventh
+ * note. The router will not do it: a click on "back" is a new navigation rather
+ * than a history move, so it scrolls the new page's first node into view —
+ * which lands on the heading, not where the reader was.
+ * `experimental.scrollRestoration` covers the other case, the browser's own
+ * back button, and is left off for that reason.
  *
  * The links that lead here ask the router not to scroll at all (`scroll={false}`),
  * so the write below is the only one; if both ran, the router's would land after
@@ -34,7 +35,7 @@ const key = (pathname: string) => `list-scroll:${pathname}`;
 const useBeforePaint =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-export function HomeScroll() {
+export function NotesScroll() {
   const pathname = usePathname();
 
   // The list's own address, taken at mount: the page outlives a visit to a note,

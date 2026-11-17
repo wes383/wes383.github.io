@@ -3,8 +3,8 @@
 import { type ReactNode, useEffect, useState } from "react";
 
 /**
- * The links at the foot of a note: back home, back to the top. They only make
- * sense once there is something to come back from, so the whole row waits
+ * The links at the foot of a note: back to the list, back to the top. They only
+ * make sense once there is something to come back from, so the whole row waits
  * until the page actually overflows the viewport — a note short enough to fit
  * in one screenful gets no foot at all.
  *

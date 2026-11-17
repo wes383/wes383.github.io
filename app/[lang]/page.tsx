@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment, ViewTransition } from "react";
-import { HomeScroll } from "@/app/home-scroll";
 import { LanguageSwitcher } from "@/app/language-switcher";
 import { ThemeToggle } from "@/app/theme-toggle";
-import { formatDate } from "@/lib/format";
 import { getDictionary, hasLocale, otherLocale, type Locale } from "@/lib/i18n";
-import { getAllNotes } from "@/lib/notes";
-import { linkClass, proseLinkClass, titleLinkClass } from "@/lib/ui";
+import { linkClass, proseLinkClass } from "@/lib/ui";
 
 /** Where to find me. Most of the names read the same in either language, so they
  * are not in the dictionary — the film site is the exception: it is Letterboxd
@@ -33,20 +30,19 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   const dict = getDictionary(lang);
   const other = otherLocale(lang);
-  const notes = await getAllNotes(lang);
   const places = getPlaces(lang);
 
   return (
-    // The page leaving the list fades out and this one fades in after it — see
+    // The page leaving this one fades out and this one fades in after it — see
     // `.page` in `globals.css`. It sits here rather than in the layout because
     // layouts persist across navigations: an enter animation placed there would
     // never fire. `default="none"` keeps the page out of any other transition it
     // runs, such as the theme switch.
     <ViewTransition enter="page" exit="page" default="none">
       <div>
-        {/* Puts the list back where the reader left it — see `home-scroll.tsx`. */}
-        <HomeScroll />
-        <section>
+        {/* The skip link's landing point. There is no list below the controls
+            to skip ahead to any more, so it is the introduction itself. */}
+        <section id="content-start" tabIndex={-1}>
           <h1 className="text-sm font-medium">{dict.home.heading}</h1>
           <p className="mt-3 max-w-md text-sm leading-7 text-foreground-muted">
             {/* The sentence and its list sit in the dictionary; the links
@@ -75,8 +71,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </p>
         </section>
 
-        {/* Above the list rather than below it: the notes can run long, and a
-            switch that needs the whole page scrolled first is no switch at all. */}
+        {/* The row a page carries whatever it says: the switches, and the way
+            into the writing. The list used to sit below this row; it has a page
+            of its own now, and this is the link that leads there. */}
         <div className="mt-4 flex items-center gap-6">
           <ThemeToggle labels={dict.theme} />
           <LanguageSwitcher
@@ -84,40 +81,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             label={getDictionary(other).languageName}
             href={`/${other}`}
           />
-          {/* A plain anchor rather than a `Link`: this is a file to subscribe to,
-              not a page to prefetch. `RSS` reads the same in either language. */}
-          <a href={`/${lang}/atom.xml`} className={linkClass}>
-            RSS
-          </a>
+          <Link href={`/${lang}/notes`} className={linkClass}>
+            {dict.notes.heading}
+          </Link>
         </div>
-
-        {/* The skip link's landing point: past the introduction and the row of
-            controls, at the notes themselves. */}
-        <section id="content-start" tabIndex={-1} className="mt-14">
-          <h2 className="text-sm font-medium text-foreground-muted">
-            {dict.home.notes}
-          </h2>
-          <ul className="mt-5 space-y-8">
-            {notes.map((note) => (
-              <li key={note.slug}>
-                <Link
-                  href={`/${lang}/notes/${note.slug}`}
-                  className={titleLinkClass}
-                >
-                  {note.title}
-                </Link>
-                <p className="mt-0.5 text-xs text-foreground-muted">
-                  {formatDate(note.date, lang)}
-                </p>
-                {note.summary ? (
-                  <p className="mt-2 text-sm leading-6 text-foreground-muted">
-                    {note.summary}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
     </ViewTransition>
   );

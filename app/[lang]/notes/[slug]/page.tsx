@@ -135,7 +135,7 @@ async function Note({
           this article — that would push the article down and start the contents
           column 2rem below the `top-14` it sticks at. */}
       <div className="flex items-center justify-between">
-        <Link href={`/${lang}`} scroll={false} className={linkClass}>
+        <Link href={`/${lang}/notes`} scroll={false} className={linkClass}>
           {dict.note.back}
         </Link>
         <div className="flex items-center gap-6">
@@ -201,15 +201,15 @@ async function Note({
         <note.default />
       </div>
 
-      {/* The same plain-text links the site uses everywhere. Home reuses the
-          top row's label — it goes to the same place. The empty fragment is the
-          one way to scroll to the very beginning of the document: the article
-          starts below the header and the page's top padding, so an anchor on it
-          would leave that strip of page above the viewport. The row itself is
-          left to `NoteFoot`, because on a note that fits in one screenful
-          neither link has anything to do. */}
+      {/* The same plain-text links the site uses everywhere. The way back
+          repeats the top row's label — it goes to the same place, the list.
+          The empty fragment is the one way to scroll to the very beginning of
+          the document: the article starts below the header and the page's top
+          padding, so an anchor on it would leave that strip of page above the
+          viewport. The row itself is left to `NoteFoot`, because on a note that
+          fits in one screenful neither link has anything to do. */}
       <NoteFoot>
-        <Link href={`/${lang}`} scroll={false} className={linkClass}>
+        <Link href={`/${lang}/notes`} scroll={false} className={linkClass}>
           {dict.note.back}
         </Link>
         <a href="#" className={linkClass}>

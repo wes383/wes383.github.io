@@ -68,8 +68,8 @@ function atomDate(date: string): string {
 /**
  * A feed of one language's notes, in Atom, carrying each note in full.
  *
- * The list is the same one the home page shows — fallbacks included — so a note
- * that can be read on the site is never missing from the feed.
+ * The list is the same one the notes page shows — fallbacks included — so a
+ * note that can be read on the site is never missing from the feed.
  */
 export async function GET(
   _request: Request,
@@ -79,12 +79,17 @@ export async function GET(
   if (!hasLocale(lang)) return new Response("Not found", { status: 404 });
 
   const dict = getDictionary(lang);
-  const home = `${siteUrl}/${lang}`;
+  const list = `${siteUrl}/${lang}/notes`;
+  const feed = `${siteUrl}/${lang}/atom.xml`;
+  // A feed's id is its identity rather than an address: a reader keeps the
+  // subscription by it, so it stays the value this feed was first published
+  // with even though what it carries now lives at `list`.
+  const id = `${siteUrl}/${lang}`;
   const notes = await getAllNotes(lang);
 
   const entries = await Promise.all(
     notes.map(async (note) => {
-      const page = `${home}/notes/${note.slug}`;
+      const page = `${list}/${note.slug}`;
       const source = getNoteSource(lang, note.slug);
       if (!source) return "";
 
@@ -122,9 +127,9 @@ export async function GET(
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${FEED_LANGUAGE[lang]}">
   <title>${escapeXml(dict.feed.title)}</title>
   <subtitle>${escapeXml(dict.feed.description)}</subtitle>
-  <id>${home}</id>
-  <link rel="alternate" href="${home}"/>
-  <link rel="self" href="${home}/atom.xml"/>
+  <id>${id}</id>
+  <link rel="alternate" href="${list}"/>
+  <link rel="self" href="${feed}"/>
   <updated>${updated}</updated>
   <author>
     <name>${escapeXml(AUTHOR)}</name>
