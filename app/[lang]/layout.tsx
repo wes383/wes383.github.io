@@ -117,8 +117,19 @@ export default async function RootLayout({
         <a href="#content-start" className="skip-link">
           {dict.a11y.skipToContent}
         </a>
-        <div className="mx-auto flex min-h-full w-full max-w-xl flex-col px-6">
-          <main className="flex-1 pt-14 pb-24">{children}</main>
+        {/* `min-h-dvh` rather than `min-h-full`: a percentage would have to
+            resolve against `body`'s height, which is auto, and would come out as
+            nothing — the column would be as tall as its content and a short page
+            would have no free space to be centred in. The viewport unit is what
+            makes the column at least a screen tall; `dvh` so that a phone's
+            collapsing toolbars are accounted for. */}
+        <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6">
+          {/* A flex column so that a page short enough to leave space over can
+              put itself in the middle of it with `my-auto` — which is the
+              introduction, and only the introduction: every other page is
+              taller than the screen. A block child of a flex column still
+              stretches to the column's width, so nothing else changes. */}
+          <main className="flex flex-1 flex-col pt-14 pb-24">{children}</main>
         </div>
       </body>
     </html>

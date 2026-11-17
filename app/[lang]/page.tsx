@@ -39,12 +39,18 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     // never fire. `default="none"` keeps the page out of any other transition it
     // runs, such as the theme switch.
     <ViewTransition enter="page" exit="page" default="none">
-      <div>
+      {/* `my-auto` is what centres the introduction in the page: the layout's
+          `main` is a flex column, so an auto margin on each side of this block
+          absorbs the free space above and below it equally. It costs nothing
+          once the content is taller than the screen — the free space is then
+          zero — and the page starts at the top as any other. The block itself
+          stays left-aligned; it is the block that moves, not the text. */}
+      <div className="my-auto">
         {/* The skip link's landing point. There is no list below the controls
             to skip ahead to any more, so it is the introduction itself. */}
-        <section id="content-start" tabIndex={-1} className="text-center">
+        <section id="content-start" tabIndex={-1}>
           <h1 className="text-sm font-medium">{dict.home.heading}</h1>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-foreground-muted">
+          <p className="mt-3 max-w-md text-sm leading-7 text-foreground-muted">
             {/* The sentence and its list sit in the dictionary; the links
                 themselves are threaded in here, since a language punctuates a
                 list differently. */}
@@ -73,9 +79,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
         {/* The row a page carries whatever it says: the switches, and the way
             into the writing. The list used to sit below this row; it has a page
-            of its own now, and this is the link that leads there. It sits on
-            the same centre line as the sentence above it. */}
-        <div className="mt-4 flex items-center justify-center gap-6">
+            of its own now, and this is the link that leads there. */}
+        <div className="mt-4 flex items-center gap-6">
           <ThemeToggle labels={dict.theme} />
           <LanguageSwitcher
             to={other}
