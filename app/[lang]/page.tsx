@@ -39,18 +39,29 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     // never fire. `default="none"` keeps the page out of any other transition it
     // runs, such as the theme switch.
     <ViewTransition enter="page" exit="page" default="none">
-      {/* `my-auto` is what centres the introduction in the page: the layout's
-          `main` is a flex column, so an auto margin on each side of this block
-          absorbs the free space above and below it equally. It costs nothing
-          once the content is taller than the screen — the free space is then
-          zero — and the page starts at the top as any other. The block itself
-          stays left-aligned; it is the block that moves, not the text. */}
-      <div className="my-auto">
+      {/* This block is the whole page, and it is placed rather than laid out:
+          the two axes are centred by two different means.
+
+          `my-auto` handles the vertical one. The layout's `main` is a flex
+          column, so an auto margin on each side of this block absorbs the free
+          space above and below it equally. It costs nothing once the content is
+          taller than the screen — the free space is then zero — and the page
+          starts at the top as any other.
+
+          `w-fit` with `mx-auto` handles the horizontal one. A block set to the
+          column's width would be centred as a box while its three short lines
+          still ended well before the right edge, which reads as a block pushed
+          left. Shrinking the block to the widest line puts the text itself on
+          the centre line, and every line still starts at the same left edge. On
+          a narrow screen there is nothing to fit into, so it simply takes the
+          width it has; `max-w-md` keeps a long sentence from stretching the
+          block back out on a wide one. */}
+      <div className="mx-auto my-auto w-fit max-w-md">
         {/* The skip link's landing point. There is no list below the controls
             to skip ahead to any more, so it is the introduction itself. */}
         <section id="content-start" tabIndex={-1}>
           <h1 className="text-sm font-medium">{dict.home.heading}</h1>
-          <p className="mt-3 max-w-md text-sm leading-7 text-foreground-muted">
+          <p className="mt-3 text-sm leading-7 text-foreground-muted">
             {/* The sentence and its list sit in the dictionary; the links
                 themselves are threaded in here, since a language punctuates a
                 list differently. */}
