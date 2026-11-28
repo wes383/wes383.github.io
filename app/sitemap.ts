@@ -24,7 +24,7 @@ function languageAlternates(paths: Partial<Record<Locale, string>>) {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const home = languageAlternates({ en: "/en", zh: "/zh" });
-  const list = languageAlternates({ en: "/en/notes", zh: "/zh/notes" });
+  const list = languageAlternates({ en: "/en/essays", zh: "/zh/essays" });
   const entries: MetadataRoute.Sitemap = [];
 
   for (const lang of locales) {
@@ -36,14 +36,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // The list is the page a new note changes; the introduction above it says
     // the same thing whatever has been written.
     entries.push({
-      url: `${siteUrl}/${lang}/notes`,
+      url: `${siteUrl}/${lang}/essays`,
       lastModified: notes[0]?.date,
       alternates: list,
     });
 
     for (const note of notes) {
       entries.push({
-        url: `${siteUrl}/${lang}/notes/${note.slug}`,
+        url: `${siteUrl}/${lang}/essays/${note.slug}`,
         lastModified: note.date,
         alternates: languageAlternates(noteLanguagePaths(note.slug)),
       });

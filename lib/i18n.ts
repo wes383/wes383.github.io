@@ -35,8 +35,8 @@ export type Dictionary = {
    * The list of notes: a page of its own, reached from the introduction and
    * returned to from a note. What the reader is told it is, though, is a list
    * of essays — the pieces run to thousands of words and carry their sources,
-   * which "notes" undersells. The route, the files and the code still say
-   * notes, and are not going to be renamed for it.
+   * which "notes" undersells. The route says essays too; the files, the types
+   * and the functions still say notes, and are not going to be renamed for it.
    */
   notes: {
     /** The page's title and heading — and the introduction's link to it. */

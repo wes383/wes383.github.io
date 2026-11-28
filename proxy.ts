@@ -34,7 +34,7 @@ function preferredLocale(header: string | null): Locale {
 
 /**
  * Every page lives under a language, and this puts the language on. A path that
- * already carries one is left alone; anything else — `/`, `/notes/x`, even a
+ * already carries one is left alone; anything else — `/`, `/essays/x`, even a
  * path whose first segment merely looks like a locale — is redirected with the
  * reader's language in front of it.
  *

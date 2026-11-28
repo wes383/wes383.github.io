@@ -18,7 +18,7 @@ import { linkClass, titleLinkClass } from "@/lib/ui";
  */
 export async function generateMetadata({
   params,
-}: PageProps<"/[lang]/notes">): Promise<Metadata> {
+}: PageProps<"/[lang]/essays">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
 
@@ -29,11 +29,11 @@ export async function generateMetadata({
     title: dict.notes.heading,
     description: dict.notes.description,
     alternates: {
-      canonical: `/${lang}/notes`,
+      canonical: `/${lang}/essays`,
       languages: {
-        en: "/en/notes",
-        zh: "/zh/notes",
-        "x-default": "/en/notes",
+        en: "/en/essays",
+        zh: "/zh/essays",
+        "x-default": "/en/essays",
       },
       types: { "application/atom+xml": `/${lang}/atom.xml` },
     },
@@ -42,7 +42,7 @@ export async function generateMetadata({
       siteName,
       locale: openGraphLocale[lang],
       alternateLocale: [openGraphLocale[other]],
-      url: `/${lang}/notes`,
+      url: `/${lang}/essays`,
       title: dict.notes.heading,
       description: dict.notes.description,
     },
@@ -58,7 +58,7 @@ export async function generateMetadata({
 
 export default async function NotesPage({
   params,
-}: PageProps<"/[lang]/notes">) {
+}: PageProps<"/[lang]/essays">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
 
@@ -87,7 +87,7 @@ export default async function NotesPage({
             <LanguageSwitcher
               to={other}
               label={getDictionary(other).languageName}
-              href={`/${other}/notes`}
+              href={`/${other}/essays`}
             />
             <ThemeToggle labels={dict.theme} />
             {/* A plain anchor rather than a `Link`: this is a file to subscribe
@@ -114,7 +114,7 @@ export default async function NotesPage({
           {notes.map((note) => (
             <li key={note.slug}>
               <Link
-                href={`/${lang}/notes/${note.slug}`}
+                href={`/${lang}/essays/${note.slug}`}
                 className={titleLinkClass}
               >
                 {note.title}

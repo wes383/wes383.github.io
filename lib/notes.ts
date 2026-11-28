@@ -66,7 +66,7 @@ export function noteLanguagePaths(
 ): Partial<Record<Locale, string>> {
   const paths: Partial<Record<Locale, string>> = {};
   for (const lang of locales) {
-    if (noteLanguage(lang, slug)) paths[lang] = `/${lang}/notes/${slug}`;
+    if (noteLanguage(lang, slug)) paths[lang] = `/${lang}/essays/${slug}`;
   }
   return paths;
 }

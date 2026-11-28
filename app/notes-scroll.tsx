@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 /**
  * Where the reader had got to in the list, remembered per language.
  *
- * The list has a page of its own (`/[lang]/notes`) and is longer than a screen,
+ * The list has a page of its own (`/[lang]/essays`) and is longer than a screen,
  * and a reader who opened the seventh note expects to come back to the seventh
  * note. The router will not do it: a click on "back" is a new navigation rather
  * than a history move, so it scrolls the new page's first node into view —

@@ -39,7 +39,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/[lang]/notes/[slug]">): Promise<Metadata> {
+}: PageProps<"/[lang]/essays/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
 
@@ -48,13 +48,13 @@ export async function generateMetadata({
 
   const paths = noteLanguagePaths(slug);
   const translations = locales.filter((other) => other !== lang && paths[other]);
-  const xDefault = paths.en ?? paths.zh ?? `/${lang}/notes/${slug}`;
+  const xDefault = paths.en ?? paths.zh ?? `/${lang}/essays/${slug}`;
 
   return {
     title: note.metadata.title,
     description: note.metadata.summary,
     alternates: {
-      canonical: `/${lang}/notes/${slug}`,
+      canonical: `/${lang}/essays/${slug}`,
       languages: { ...paths, "x-default": xDefault },
       types: { "application/atom+xml": `/${lang}/atom.xml` },
     },
@@ -63,7 +63,7 @@ export async function generateMetadata({
       siteName,
       locale: openGraphLocale[lang],
       alternateLocale: translations.map((other) => openGraphLocale[other]),
-      url: `/${lang}/notes/${slug}`,
+      url: `/${lang}/essays/${slug}`,
       title: note.metadata.title,
       description: note.metadata.summary,
       // The note's date is a day where it was written, not UTC midnight.
@@ -82,7 +82,7 @@ export async function generateMetadata({
 
 export default function NotePage({
   params,
-}: PageProps<"/[lang]/notes/[slug]">) {
+}: PageProps<"/[lang]/essays/[slug]">) {
   return (
     // The fallback can't be translated: the shell may not read the route before
     // it renders, and a filesystem read resolves too fast for it to be seen.
@@ -101,7 +101,7 @@ export default function NotePage({
 
 async function Note({
   params,
-}: Pick<PageProps<"/[lang]/notes/[slug]">, "params">) {
+}: Pick<PageProps<"/[lang]/essays/[slug]">, "params">) {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) notFound();
 
@@ -128,7 +128,7 @@ async function Note({
           this article — that would push the article down and start the contents
           column 2rem below the `top-14` it sticks at. */}
       <div className="flex items-center justify-between">
-        <Link href={`/${lang}/notes`} scroll={false} className={linkClass}>
+        <Link href={`/${lang}/essays`} scroll={false} className={linkClass}>
           {dict.note.back}
         </Link>
         <div className="flex items-center gap-6">
@@ -140,7 +140,7 @@ async function Note({
             <LanguageSwitcher
               to={other}
               label={getDictionary(other).languageName}
-              href={`/${other}/notes/${slug}`}
+              href={`/${other}/essays/${slug}`}
             />
           )}
           <ThemeToggle labels={dict.theme} />
@@ -213,7 +213,7 @@ async function Note({
           viewport. The row itself is left to `NoteFoot`, because on a note that
           fits in one screenful neither link has anything to do. */}
       <NoteFoot>
-        <Link href={`/${lang}/notes`} scroll={false} className={linkClass}>
+        <Link href={`/${lang}/essays`} scroll={false} className={linkClass}>
           {dict.note.back}
         </Link>
         <a href="#" className={linkClass}>

@@ -79,7 +79,7 @@ export async function GET(
   if (!hasLocale(lang)) return new Response("Not found", { status: 404 });
 
   const dict = getDictionary(lang);
-  const list = `${siteUrl}/${lang}/notes`;
+  const list = `${siteUrl}/${lang}/essays`;
   const feed = `${siteUrl}/${lang}/atom.xml`;
   // A feed's id is its identity rather than an address: a reader keeps the
   // subscription by it, so it stays the value this feed was first published

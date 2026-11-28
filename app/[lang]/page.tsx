@@ -98,7 +98,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             label={getDictionary(other).languageName}
             href={`/${other}`}
           />
-          <Link href={`/${lang}/notes`} className={linkClass}>
+          <Link href={`/${lang}/essays`} className={linkClass}>
             {dict.notes.heading}
           </Link>
         </div>

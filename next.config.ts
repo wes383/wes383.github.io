@@ -9,6 +9,24 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // The list and the notes under it were published at `/notes` before they
+  // were called essays. Old links — and the entries an Atom reader kept by
+  // their old ids — go on arriving, so they are sent to the new address rather
+  // than to a 404.
+  async redirects() {
+    return [
+      {
+        source: "/:lang(en|zh)/notes",
+        destination: "/:lang/essays",
+        permanent: true,
+      },
+      {
+        source: "/:lang(en|zh)/notes/:slug",
+        destination: "/:lang/essays/:slug",
+        permanent: true,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
