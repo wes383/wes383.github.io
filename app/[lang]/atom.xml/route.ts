@@ -103,6 +103,15 @@ export async function GET(
         // `#id` to belong to, so they carry the note's own address.
         .replace(/href="#/g, `href="${page}#`);
 
+      // The page's own disclosure, carried to the end of the entry: a reader
+      // who never opens the site still reads whole notes here, so the claim has
+      // to travel with the text rather than stay behind on the page it came
+      // from. Small, because it is the note's footer and not its argument.
+      const disclosure =
+        note.aiNotice === false
+          ? ""
+          : `\n<p><small>${escapeXml(dict.note.aiNotice)}</small></p>`;
+
       const date = atomDate(note.date);
 
       // A note carries one date, so it is both when it was published and when
@@ -115,7 +124,7 @@ export async function GET(
     <updated>${date}</updated>
     <published>${date}</published>
     <summary>${escapeXml(note.summary ?? "")}</summary>
-    <content type="html"><![CDATA[${html.replace(/]]>/g, "]]&gt;")}]]></content>
+    <content type="html"><![CDATA[${(html + disclosure).replace(/]]>/g, "]]&gt;")}]]></content>
   </entry>`;
     }),
   );
