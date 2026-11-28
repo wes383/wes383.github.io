@@ -180,10 +180,13 @@ async function Note({
       {/* The same place the page puts anything else it has to say about how to
           read the text below. It opens the note rather than closing it: what a
           reader should make of the claims is a question they carry into the
-          reading, not one they can be answered after it. */}
-      <p className="mb-10 text-xs leading-6 text-foreground-muted">
-        {dict.note.aiNotice}
-      </p>
+          reading, not one they can be answered after it. A note written by hand
+          says so in its frontmatter and loses the line; the feed follows it. */}
+      {note.metadata.aiNotice !== false ? (
+        <p className="mb-10 text-xs leading-6 text-foreground-muted">
+          {dict.note.aiNotice}
+        </p>
+      ) : null}
 
       {hasContents ? (
         // Below `xl` there is no room beside the text, so the contents sits in

@@ -5,6 +5,7 @@ declare module "*.mdx" {
     title: string;
     date: string;
     summary?: string;
+    aiNotice?: boolean;
   };
 
   const MDXComponent: ComponentType<{

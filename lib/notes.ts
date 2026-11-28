@@ -8,6 +8,12 @@ export type NoteMeta = {
   title: string;
   date: string;
   summary?: string;
+  /**
+   * Left out, the note is disclosed as partly AI-written. A note that owes
+   * nothing to a model sets `false` and loses the disclosure, on the page and
+   * in the feed alike — the claim is the note's, so both say the same thing.
+   */
+  aiNotice?: boolean;
 };
 
 export type Note = NoteMeta & { slug: string };
