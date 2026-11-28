@@ -1,4 +1,4 @@
-import type { Metadata, ResolvingMetadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
@@ -16,20 +16,14 @@ import { linkClass, titleLinkClass } from "@/lib/ui";
  * needs a title of its own: the layout's metadata names the introduction and
  * points at it, and each field below replaces one of those.
  */
-export async function generateMetadata(
-  { params }: PageProps<"/[lang]/notes">,
-  parent: ResolvingMetadata,
-): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/notes">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
 
   const dict = getDictionary(lang);
   const other = otherLocale(lang);
-
-  // `openGraph` and `twitter` are one key each, so writing either of them drops
-  // the card image the layout carries — it comes from `opengraph-image.tsx`,
-  // not from the object. Carry the images over by hand.
-  const { openGraph, twitter } = await parent;
 
   return {
     title: dict.notes.heading,
@@ -51,15 +45,13 @@ export async function generateMetadata(
       url: `/${lang}/notes`,
       title: dict.notes.heading,
       description: dict.notes.description,
-      images: openGraph?.images,
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       site: twitterHandle,
       creator: twitterHandle,
       title: dict.notes.heading,
       description: dict.notes.description,
-      images: twitter?.images,
     },
   };
 }

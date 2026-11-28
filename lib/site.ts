@@ -12,7 +12,8 @@ export const siteUrl = (
   process.env.SITE_URL ?? "https://weswei.wesluma.com"
 ).replace(/\/$/, "");
 
-/** The name the site signs its pages with, on cards and as a note's author. */
+/** The name the site signs its pages with, in their metadata and as a note's
+ * author. */
 export const siteName = "Wes Wei";
 
 /** The handle a social card credits back to. */

@@ -1,4 +1,4 @@
-import type { Metadata, ResolvingMetadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { lang as rootLang } from "next/root-params";
@@ -37,20 +37,15 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata(
-  { params }: PageProps<"/[lang]/notes/[slug]">,
-  parent: ResolvingMetadata,
-): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/notes/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
 
   const note = await getNote(lang, slug);
   if (!note) return {};
 
-  // Writing `openGraph` here replaces the layout's whole object, and the card
-  // image is part of it — it comes from `opengraph-image.tsx` beside the
-  // layout, not from the object itself. Carry the images over by hand.
-  const { openGraph, twitter } = await parent;
   const paths = noteLanguagePaths(slug);
   const translations = locales.filter((other) => other !== lang && paths[other]);
   const xDefault = paths.en ?? paths.zh ?? `/${lang}/notes/${slug}`;
@@ -74,15 +69,13 @@ export async function generateMetadata(
       // The note's date is a day where it was written, not UTC midnight.
       publishedTime: `${note.metadata.date}T00:00:00+08:00`,
       authors: [siteName],
-      images: openGraph?.images,
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       site: twitterHandle,
       creator: twitterHandle,
       title: note.metadata.title,
       description: note.metadata.summary,
-      images: twitter?.images,
     },
   };
 }

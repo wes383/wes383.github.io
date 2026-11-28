@@ -78,7 +78,7 @@ export async function generateMetadata({
       description: dict.meta.description,
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       site: twitterHandle,
       creator: twitterHandle,
       title: dict.meta.title,
