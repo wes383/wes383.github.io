@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
+import { EssaysScroll } from "@/app/essays-scroll";
 import { LanguageSwitcher } from "@/app/language-switcher";
-import { NotesScroll } from "@/app/notes-scroll";
 import { ThemeToggle } from "@/app/theme-toggle";
 import { formatDate } from "@/lib/format";
+import { getAllEssays } from "@/lib/essays";
 import { getDictionary, hasLocale, otherLocale } from "@/lib/i18n";
-import { getAllNotes } from "@/lib/notes";
 import { openGraphLocale, siteName, twitterHandle } from "@/lib/site";
 import { linkClass, titleLinkClass } from "@/lib/ui";
 
@@ -26,8 +26,8 @@ export async function generateMetadata({
   const other = otherLocale(lang);
 
   return {
-    title: dict.notes.heading,
-    description: dict.notes.description,
+    title: dict.essays.heading,
+    description: dict.essays.description,
     alternates: {
       canonical: `/${lang}/essays`,
       languages: {
@@ -43,20 +43,20 @@ export async function generateMetadata({
       locale: openGraphLocale[lang],
       alternateLocale: [openGraphLocale[other]],
       url: `/${lang}/essays`,
-      title: dict.notes.heading,
-      description: dict.notes.description,
+      title: dict.essays.heading,
+      description: dict.essays.description,
     },
     twitter: {
       card: "summary",
       site: twitterHandle,
       creator: twitterHandle,
-      title: dict.notes.heading,
-      description: dict.notes.description,
+      title: dict.essays.heading,
+      description: dict.essays.description,
     },
   };
 }
 
-export default async function NotesPage({
+export default async function EssaysPage({
   params,
 }: PageProps<"/[lang]/essays">) {
   const { lang } = await params;
@@ -64,7 +64,7 @@ export default async function NotesPage({
 
   const dict = getDictionary(lang);
   const other = otherLocale(lang);
-  const notes = await getAllNotes(lang);
+  const essays = await getAllEssays(lang);
 
   return (
     // The page leaving this one fades out and this one fades in after it — see
@@ -74,14 +74,14 @@ export default async function NotesPage({
     // runs, such as the theme switch.
     <ViewTransition enter="page" exit="page" default="none">
       <div>
-        {/* Puts the list back where the reader left it — see `notes-scroll.tsx`. */}
-        <NotesScroll />
+        {/* Puts the list back where the reader left it — see `essays-scroll.tsx`. */}
+        <EssaysScroll />
 
-        {/* The same row a note carries: the way out on the left, the switches
+        {/* The same row an essay carries: the way out on the left, the switches
             and the feed pushed to the right. */}
         <div className="flex items-center justify-between">
           <Link href={`/${lang}`} className={linkClass}>
-            {dict.notes.back}
+            {dict.essays.back}
           </Link>
           <div className="flex items-center gap-6">
             <LanguageSwitcher
@@ -103,28 +103,28 @@ export default async function NotesPage({
         {/* The skip link's landing point: past the row of controls, at the
             title, where a reader — or a screen reader — wants to start. The
             list follows the title directly: the page has nothing to explain
-            that the notes do not say themselves. */}
+            that the essays do not say themselves. */}
         <header id="content-start" tabIndex={-1} className="mt-8 mb-8">
           <h1 className="text-xl font-semibold tracking-tight">
-            {dict.notes.heading}
+            {dict.essays.heading}
           </h1>
         </header>
 
         <ul className="space-y-8">
-          {notes.map((note) => (
-            <li key={note.slug}>
+          {essays.map((essay) => (
+            <li key={essay.slug}>
               <Link
-                href={`/${lang}/essays/${note.slug}`}
+                href={`/${lang}/essays/${essay.slug}`}
                 className={titleLinkClass}
               >
-                {note.title}
+                {essay.title}
               </Link>
               <p className="mt-0.5 text-xs text-foreground-muted">
-                {formatDate(note.date, lang)}
+                {formatDate(essay.date, lang)}
               </p>
-              {note.summary ? (
+              {essay.summary ? (
                 <p className="mt-2 text-sm leading-6 text-foreground-muted">
-                  {note.summary}
+                  {essay.summary}
                 </p>
               ) : null}
             </li>

@@ -32,13 +32,10 @@ export type Dictionary = {
     findMeSuffix: string;
   };
   /**
-   * The list of notes: a page of its own, reached from the introduction and
-   * returned to from a note. What the reader is told it is, though, is a list
-   * of essays — the pieces run to thousands of words and carry their sources,
-   * which "notes" undersells. The route says essays too; the files, the types
-   * and the functions still say notes, and are not going to be renamed for it.
+   * The list of essays: a page of its own, reached from the introduction and
+   * returned to from an essay.
    */
-  notes: {
+  essays: {
     /** The page's title and heading — and the introduction's link to it. */
     heading: string;
     /** What its metadata says the list is. The page does not print it. */
@@ -52,16 +49,16 @@ export type Dictionary = {
    * leave it out.
    */
   feed: { title: string; description: string };
-  note: {
+  essay: {
     back: string;
     top: string;
     contents: string;
     /**
-     * Shown when a note is being read in a language it was never written in.
+     * Shown when an essay is being read in a language it was never written in.
      * `null` here: an English page can only ever show English.
      */
     fallbackNotice: string | null;
-    /** The disclosure that ends every note, in the page's language. */
+    /** The disclosure that opens every essay, in the page's language. */
     aiNotice: string;
   };
   notFound: { title: string; body: string; back: string };
@@ -84,18 +81,18 @@ export const dictionaries: Record<Locale, Dictionary> = {
       lastSeparator: ", or ",
       findMeSuffix: ".",
     },
-    notes: {
+    essays: {
       heading: "Essays",
       description: "Everything written here, newest first.",
       back: "Back",
     },
     feed: { title: "Essays from Wes", description: "The essays live here." },
-    note: {
+    essay: {
       back: "Back",
       top: "Back to top",
       contents: "Contents",
       fallbackNotice: null,
-      aiNotice: "Some of this note is AI-generated; AI can make mistakes.",
+      aiNotice: "Some of this essay is AI-generated; AI can make mistakes.",
     },
     notFound: {
       title: "Not found",
@@ -118,13 +115,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
       lastSeparator: " 或 ",
       findMeSuffix: " 上找到我。",
     },
-    notes: {
+    essays: {
       heading: "文章",
       description: "站内全部文章，最新的在前。",
       back: "返回",
     },
     feed: { title: "Wes 的文章", description: "文章在这里。" },
-    note: {
+    essay: {
       back: "返回",
       top: "回到顶部",
       contents: "目录",

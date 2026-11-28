@@ -12,7 +12,7 @@ export const siteUrl = (
   process.env.SITE_URL ?? "https://weswei.wesluma.com"
 ).replace(/\/$/, "");
 
-/** The name the site signs its pages with, in their metadata and as a note's
+/** The name the site signs its pages with, in their metadata and as an essay's
  * author. */
 export const siteName = "Wes Wei";
 

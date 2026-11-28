@@ -3,10 +3,10 @@
 import { type ReactNode, useEffect, useState } from "react";
 
 /**
- * The links at the foot of a note: back to the list, back to the top. They only
- * make sense once there is something to come back from, so the whole row waits
- * until the page actually overflows the viewport — a note short enough to fit
- * in one screenful gets no foot at all.
+ * The links at the foot of an essay: back to the list, back to the top. They
+ * only make sense once there is something to come back from, so the whole row
+ * waits until the page actually overflows the viewport — an essay short enough
+ * to fit in one screenful gets no foot at all.
  *
  * The answer can change after the first paint: images arrive and push the page
  * past one screenful, or a phone rotates and the viewport grows to fit it all.
@@ -17,7 +17,7 @@ import { type ReactNode, useEffect, useState } from "react";
  *
  * Until then the row is simply not there, and on a short page it never is.
  */
-export function NoteFoot({ children }: { children: ReactNode }) {
+export function EssayFoot({ children }: { children: ReactNode }) {
   const [scrolls, setScrolls] = useState(false);
 
   useEffect(() => {

@@ -44,7 +44,7 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
 
-  // A plain title, with no template: pages that set their own — the notes, the
+  // A plain title, with no template: pages that set their own — the essays, the
   // 404 — then show exactly what they say, and the rest fall back to this.
   //
   // Every page in the language also points at that language's feed, which is

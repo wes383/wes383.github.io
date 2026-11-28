@@ -99,7 +99,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             href={`/${other}`}
           />
           <Link href={`/${lang}/essays`} className={linkClass}>
-            {dict.notes.heading}
+            {dict.essays.heading}
           </Link>
         </div>
       </div>

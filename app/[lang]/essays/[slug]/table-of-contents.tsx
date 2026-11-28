@@ -10,7 +10,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import type { NoteHeading } from "@/lib/notes";
+import type { EssayHeading } from "@/lib/essays";
 import { linkClass } from "@/lib/ui";
 
 /** Shortest the bar may get, so a very long contents stays draggable. */
@@ -53,21 +53,23 @@ const EDGE = 48;
 
 /**
  * Read at the moment of the jump rather than once at load: a reader can turn the
- * setting on while the note is open, and the next link should obey it.
+ * setting on while the essay is open, and the next link should obey it.
  */
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
- * A note's contents. Collapsible because a long note can list a dozen sections,
- * and the toggle is a plain text button like every other control on the site.
+ * An essay's contents. Collapsible because a long essay can list a dozen
+ * sections, and the toggle is a plain text button like every other control on
+ * the site.
  *
  * Whether it starts open depends on where it sits: beside the text on a wide
- * screen there is room for it, in the flow above the note on a narrow one there
- * is not. The breakpoint isn't known while the page is being prerendered, so the
- * initial state is left undecided and the markup carries both answers — the CSS
- * hides the list below `xl` until the media query subscription settles it.
+ * screen there is room for it, in the flow above the essay on a narrow one
+ * there is not. The breakpoint isn't known while the page is being prerendered,
+ * so the initial state is left undecided and the markup carries both answers —
+ * the CSS hides the list below `xl` until the media query subscription settles
+ * it.
  *
  * From `xl` the column is capped to the viewport and scrolls on its own, so a
  * long contents never runs past the bottom of the screen. Its native scrollbar
@@ -78,13 +80,13 @@ function prefersReducedMotion() {
  *
  * It also tracks the reading position: as the page scrolls, the entry for the
  * section being read takes the full-strength colour and the rest stay muted, so
- * the contents doubles as a marker of how far through the note the reader is.
+ * the contents doubles as a marker of how far through the essay the reader is.
  */
 export function TableOfContents({
   headings,
   label,
 }: {
-  headings: NoteHeading[];
+  headings: EssayHeading[];
   label: string;
 }) {
   // `null` until the breakpoint (or the reader) decides.
@@ -108,7 +110,7 @@ export function TableOfContents({
   // Set while the page is carrying the reader to a section, so the column does
   // not follow it through every section on the way — see `reveal` below.
   const jumping = useRef(false);
-  // The section the reader is in, or `null` while the note's opening lines —
+  // The section the reader is in, or `null` while the essay's opening lines —
   // which belong to no section — are on screen.
   const [current, setCurrent] = useState<string | null>(null);
 
@@ -179,7 +181,7 @@ export function TableOfContents({
     const track = () => {
       frame = 0;
 
-      // The last section of a note can be too short to ever reach the top, so
+      // The last section of an essay can be too short to ever reach the top, so
       // it would never light up on the rule below. At the foot of the page the
       // scroll position stands in for the missing headroom.
       const limit = document.documentElement.scrollHeight - window.innerHeight;
@@ -295,9 +297,9 @@ export function TableOfContents({
   }
 
   /**
-   * A contents link is a move through the note, and a jump gives that move no
+   * A contents link is a move through the essay, and a jump gives that move no
    * direction: the reader lands somewhere with no sense of having travelled, and
-   * in a long note no idea whether the section was above or below where they
+   * in a long essay no idea whether the section was above or below where they
    * were. Scrolling there says which, and takes the same time either way.
    *
    * It stays an ordinary link underneath. The hash is written by hand because
@@ -305,7 +307,7 @@ export function TableOfContents({
    * heading is focused — with `preventScroll`, so focus does not snap to it
    * ahead of the animation — because the browser's own jump would have moved the
    * point the next Tab continues from. Without that, Tab after a jump would walk
-   * the contents instead of the note.
+   * the contents instead of the essay.
    */
   function jumpTo(event: ReactMouseEvent<HTMLAnchorElement>, id: string) {
     const heading = document.getElementById(id);

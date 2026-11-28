@@ -13,26 +13,26 @@ import {
   otherLocale,
 } from "@/lib/i18n";
 import {
-  getNote,
-  getNoteHeadings,
-  getNoteSlugs,
-  noteLanguage,
-  noteLanguagePaths,
-} from "@/lib/notes";
+  getEssay,
+  getEssayHeadings,
+  getEssaySlugs,
+  essayLanguage,
+  essayLanguagePaths,
+} from "@/lib/essays";
 import {
   openGraphLocale,
   siteName,
   twitterHandle,
 } from "@/lib/site";
 import { linkClass } from "@/lib/ui";
-import { NoteFoot } from "./note-foot";
+import { EssayFoot } from "./essay-foot";
 import { TableOfContents } from "./table-of-contents";
 
 export async function generateStaticParams() {
-  // A nested segment reads the root parameter directly, because which notes
+  // A nested segment reads the root parameter directly, because which essays
   // exist depends on which language is being browsed.
   const language = await rootLang();
-  return getNoteSlugs(hasLocale(language) ? language : "en").map((slug) => ({
+  return getEssaySlugs(hasLocale(language) ? language : "en").map((slug) => ({
     slug,
   }));
 }
@@ -43,16 +43,16 @@ export async function generateMetadata({
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
 
-  const note = await getNote(lang, slug);
-  if (!note) return {};
+  const essay = await getEssay(lang, slug);
+  if (!essay) return {};
 
-  const paths = noteLanguagePaths(slug);
+  const paths = essayLanguagePaths(slug);
   const translations = locales.filter((other) => other !== lang && paths[other]);
   const xDefault = paths.en ?? paths.zh ?? `/${lang}/essays/${slug}`;
 
   return {
-    title: note.metadata.title,
-    description: note.metadata.summary,
+    title: essay.metadata.title,
+    description: essay.metadata.summary,
     alternates: {
       canonical: `/${lang}/essays/${slug}`,
       languages: { ...paths, "x-default": xDefault },
@@ -64,53 +64,53 @@ export async function generateMetadata({
       locale: openGraphLocale[lang],
       alternateLocale: translations.map((other) => openGraphLocale[other]),
       url: `/${lang}/essays/${slug}`,
-      title: note.metadata.title,
-      description: note.metadata.summary,
-      // The note's date is a day where it was written, not UTC midnight.
-      publishedTime: `${note.metadata.date}T00:00:00+08:00`,
+      title: essay.metadata.title,
+      description: essay.metadata.summary,
+      // The essay's date is a day where it was written, not UTC midnight.
+      publishedTime: `${essay.metadata.date}T00:00:00+08:00`,
       authors: [siteName],
     },
     twitter: {
       card: "summary",
       site: twitterHandle,
       creator: twitterHandle,
-      title: note.metadata.title,
-      description: note.metadata.summary,
+      title: essay.metadata.title,
+      description: essay.metadata.summary,
     },
   };
 }
 
-export default function NotePage({
+export default function EssayPage({
   params,
 }: PageProps<"/[lang]/essays/[slug]">) {
   return (
     // The fallback can't be translated: the shell may not read the route before
     // it renders, and a filesystem read resolves too fast for it to be seen.
     <Suspense fallback={<p className="text-sm text-foreground-muted">…</p>}>
-      {/* The note fades in over the list it was opened from, and back out when
-          the reader leaves — see `.page` in `globals.css`. It wraps the note
+      {/* The essay fades in over the list it was opened from, and back out when
+          the reader leaves — see `.page` in `globals.css`. It wraps the essay
           inside the boundary, so the enter belongs to the article rather than
           to the placeholder above it. A switch of language is faded by hand
           instead, since no transition is started for it at all. */}
       <ViewTransition enter="page" exit="page" default="none">
-        <Note params={params} />
+        <Essay params={params} />
       </ViewTransition>
     </Suspense>
   );
 }
 
-async function Note({
+async function Essay({
   params,
 }: Pick<PageProps<"/[lang]/essays/[slug]">, "params">) {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) notFound();
 
-  const note = await getNote(lang, slug);
-  if (!note) notFound();
+  const essay = await getEssay(lang, slug);
+  if (!essay) notFound();
 
   const dict = getDictionary(lang);
   const other = otherLocale(lang);
-  const headings = getNoteHeadings(lang, slug);
+  const headings = getEssayHeadings(lang, slug);
   const hasContents = headings.length > 1;
 
   return (
@@ -129,14 +129,14 @@ async function Note({
           column 2rem below the `top-14` it sticks at. */}
       <div className="flex items-center justify-between">
         <Link href={`/${lang}/essays`} scroll={false} className={linkClass}>
-          {dict.note.back}
+          {dict.essay.back}
         </Link>
         <div className="flex items-center gap-6">
           {/* The switch is only offered when the other language can actually
-              serve this slug — a translation, or the fallback original. A note
-              written only in English points zh readers at it; pointing en
-              readers at a zh-only note would land on not-found. */}
-          {noteLanguage(other, slug) && (
+              serve this slug — a translation, or the fallback original. An
+              essay written only in English points zh readers at it; pointing
+              en readers at a zh-only essay would land on not-found. */}
+          {essayLanguage(other, slug) && (
             <LanguageSwitcher
               to={other}
               label={getDictionary(other).languageName}
@@ -152,57 +152,58 @@ async function Note({
           start. */}
       <header id="content-start" tabIndex={-1} className="mt-8 mb-8">
         <h1 className="text-xl font-semibold tracking-tight text-balance">
-          {note.metadata.title}
+          {essay.metadata.title}
         </h1>
         <p className="mt-2 text-xs text-foreground-muted">
-          {formatDate(note.metadata.date, lang)}
+          {formatDate(essay.metadata.date, lang)}
         </p>
       </header>
 
       {/* Nothing translated yet, so the reader gets the original — and is told
           so, rather than left to wonder why the page changed language. */}
-      {note.source !== lang && dict.note.fallbackNotice ? (
+      {essay.source !== lang && dict.essay.fallbackNotice ? (
         <p
           lang={lang}
           className="mb-10 text-xs leading-6 text-foreground-muted"
         >
-          {dict.note.fallbackNotice}
+          {dict.essay.fallbackNotice}
         </p>
       ) : null}
 
       {/* The same place the page puts anything else it has to say about how to
-          read the text below. It opens the note rather than closing it: what a
+          read the text below. It opens the essay rather than closing it: what a
           reader should make of the claims is a question they carry into the
-          reading, not one they can be answered after it. A note written by hand
-          says so in its frontmatter and loses the line; the feed follows it. */}
-      {note.metadata.aiNotice !== false ? (
+          reading, not one they can be answered after it. An essay written by
+          hand says so in its frontmatter and loses the line; the feed follows
+          it. */}
+      {essay.metadata.aiNotice !== false ? (
         <p className="mb-10 text-xs leading-6 text-foreground-muted">
-          {dict.note.aiNotice}
+          {dict.essay.aiNotice}
         </p>
       ) : null}
 
       {hasContents ? (
         // Below `xl` there is no room beside the text, so the contents sits in
-        // the flow above the note.
+        // the flow above the essay.
         //
         // From `xl` it is absolute, and its box reaches the bottom of the
-        // *page* rather than of the note: `-bottom-24` carries it through the
+        // *page* rather than of the essay: `-bottom-24` carries it through the
         // `pb-24` on `main`. A sticky column can only stay put while its box
         // lasts, so a box that ended with the text would let the column start
         // travelling upwards again over the last screenful of scrolling.
         <nav
-          aria-label={dict.note.contents}
+          aria-label={dict.essay.contents}
           className="mb-12 xl:absolute xl:top-0 xl:-bottom-24 xl:left-full xl:mb-0 xl:ml-32 xl:w-40"
         >
-          <TableOfContents headings={headings} label={dict.note.contents} />
+          <TableOfContents headings={headings} label={dict.essay.contents} />
         </nav>
       ) : null}
 
       {/* Marked with the language it is actually written in, not the one the
           page is in: that is what hyphenation, a screen reader and the choice
           of CJK glyph forms all read this element for. */}
-      <div lang={note.source}>
-        <note.default />
+      <div lang={essay.source}>
+        <essay.default />
       </div>
 
       {/* The same plain-text links the site uses everywhere. The way back
@@ -210,16 +211,16 @@ async function Note({
           The empty fragment is the one way to scroll to the very beginning of
           the document: the article starts below the header and the page's top
           padding, so an anchor on it would leave that strip of page above the
-          viewport. The row itself is left to `NoteFoot`, because on a note that
-          fits in one screenful neither link has anything to do. */}
-      <NoteFoot>
+          viewport. The row itself is left to `EssayFoot`, because on an essay
+          that fits in one screenful neither link has anything to do. */}
+      <EssayFoot>
         <Link href={`/${lang}/essays`} scroll={false} className={linkClass}>
-          {dict.note.back}
+          {dict.essay.back}
         </Link>
         <a href="#" className={linkClass}>
-          {dict.note.top}
+          {dict.essay.top}
         </a>
-      </NoteFoot>
+      </EssayFoot>
     </article>
   );
 }

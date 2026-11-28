@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { locales, type Locale } from "@/lib/i18n";
-import { getAllNotes, noteLanguagePaths } from "@/lib/notes";
+import { getAllEssays, essayLanguagePaths } from "@/lib/essays";
 import { siteUrl } from "@/lib/site";
 
 /**
@@ -29,23 +29,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const lang of locales) {
     // Newest first, so the head is what the list was last changed for.
-    const notes = await getAllNotes(lang);
+    const essays = await getAllEssays(lang);
 
     entries.push({ url: `${siteUrl}/${lang}`, alternates: home });
 
-    // The list is the page a new note changes; the introduction above it says
+    // The list is the page a new essay changes; the introduction above it says
     // the same thing whatever has been written.
     entries.push({
       url: `${siteUrl}/${lang}/essays`,
-      lastModified: notes[0]?.date,
+      lastModified: essays[0]?.date,
       alternates: list,
     });
 
-    for (const note of notes) {
+    for (const essay of essays) {
       entries.push({
-        url: `${siteUrl}/${lang}/essays/${note.slug}`,
-        lastModified: note.date,
-        alternates: languageAlternates(noteLanguagePaths(note.slug)),
+        url: `${siteUrl}/${lang}/essays/${essay.slug}`,
+        lastModified: essay.date,
+        alternates: languageAlternates(essayLanguagePaths(essay.slug)),
       });
     }
   }
