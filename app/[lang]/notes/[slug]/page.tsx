@@ -177,6 +177,14 @@ async function Note({
         </p>
       ) : null}
 
+      {/* The same place the page puts anything else it has to say about how to
+          read the text below. It opens the note rather than closing it: what a
+          reader should make of the claims is a question they carry into the
+          reading, not one they can be answered after it. */}
+      <p className="mb-10 text-xs leading-6 text-foreground-muted">
+        {dict.note.aiNotice}
+      </p>
+
       {hasContents ? (
         // Below `xl` there is no room beside the text, so the contents sits in
         // the flow above the note.
@@ -200,14 +208,6 @@ async function Note({
       <div lang={note.source}>
         <note.default />
       </div>
-
-      {/* A disclosure, not a byline: it belongs to the text above it, so it
-          comes before the navigation and is set as quietly as the date. Its
-          margins collapse with the foot row's instead of adding up, so a note
-          too short to have a foot still ends at the same distance. */}
-      <p className="mt-16 text-xs leading-6 text-foreground-muted">
-        {dict.note.aiNotice}
-      </p>
 
       {/* The same plain-text links the site uses everywhere. The way back
           repeats the top row's label — it goes to the same place, the list.
