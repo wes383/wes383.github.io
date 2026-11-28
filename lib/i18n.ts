@@ -74,8 +74,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
   en: {
     meta: {
       title: "Home",
-      description:
-        "Essays by Wes Wei on history, technology, and why things are the way they are.",
+      description: "Essays by Wes on why things are the way they are.",
     },
     a11y: { skipToContent: "Skip to content" },
     home: {
@@ -109,7 +108,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
   zh: {
     meta: {
       title: "首页",
-      description: "Wes 的文章：关于历史、技术，以及事物为何如此。",
+      description: "Wes 的文章：关于事物为何如此。",
     },
     a11y: { skipToContent: "跳到正文" },
     home: {
