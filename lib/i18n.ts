@@ -93,8 +93,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       top: "Back to top",
       contents: "Contents",
       fallbackNotice: null,
-      aiNotice:
-        "This note was written with AI assistance. Its facts have not been independently checked.",
+      aiNotice: "Some of this note is AI-generated; AI can make mistakes.",
     },
     notFound: {
       title: "Not found",
@@ -128,7 +127,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       top: "回到顶部",
       contents: "目录",
       fallbackNotice: "本文暂无中文版本，以下为英文原文。",
-      aiNotice: "本文由 AI 协助撰写，事实未经独立核实。",
+      aiNotice: "部分内容由 AI 生成，AI 有可能犯错。",
     },
     notFound: {
       title: "页面不存在",
