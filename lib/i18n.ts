@@ -58,6 +58,8 @@ export type Dictionary = {
      * `null` here: an English page can only ever show English.
      */
     fallbackNotice: string | null;
+    /** The disclosure that ends every note, in the page's language. */
+    aiNotice: string;
   };
   notFound: { title: string; body: string; back: string };
   theme: { prefix: string; auto: string; light: string; dark: string };
@@ -91,6 +93,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       top: "Back to top",
       contents: "Contents",
       fallbackNotice: null,
+      aiNotice:
+        "This note was written with AI assistance. Its facts have not been independently checked.",
     },
     notFound: {
       title: "Not found",
@@ -124,6 +128,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       top: "回到顶部",
       contents: "目录",
       fallbackNotice: "本文暂无中文版本，以下为英文原文。",
+      aiNotice: "本文由 AI 协助撰写，事实未经独立核实。",
     },
     notFound: {
       title: "页面不存在",
