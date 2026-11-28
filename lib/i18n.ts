@@ -33,7 +33,10 @@ export type Dictionary = {
   };
   /**
    * The list of notes: a page of its own, reached from the introduction and
-   * returned to from a note.
+   * returned to from a note. What the reader is told it is, though, is a list
+   * of essays — the pieces run to thousands of words and carry their sources,
+   * which "notes" undersells. The route, the files and the code still say
+   * notes, and are not going to be renamed for it.
    */
   notes: {
     /** The page's title and heading — and the introduction's link to it. */
@@ -72,7 +75,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     meta: {
       title: "Home",
       description:
-        "Notes by Wes Wei on history, technology, and why things are the way they are.",
+        "Essays by Wes Wei on history, technology, and why things are the way they are.",
     },
     a11y: { skipToContent: "Skip to content" },
     home: {
@@ -83,11 +86,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       findMeSuffix: ".",
     },
     notes: {
-      heading: "Notes",
+      heading: "Essays",
       description: "Everything written here, newest first.",
       back: "Back",
     },
-    feed: { title: "Notes from Wes", description: "The notes live here." },
+    feed: { title: "Essays from Wes", description: "The essays live here." },
     note: {
       back: "Back",
       top: "Back to top",
@@ -106,7 +109,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
   zh: {
     meta: {
       title: "首页",
-      description: "Wes Wei 的随笔：关于历史、技术，以及事物为何如此。",
+      description: "Wes Wei 的文章：关于历史、技术，以及事物为何如此。",
     },
     a11y: { skipToContent: "跳到正文" },
     home: {
@@ -117,11 +120,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       findMeSuffix: " 上找到我。",
     },
     notes: {
-      heading: "随笔",
-      description: "站内全部随笔，最新的在前。",
+      heading: "文章",
+      description: "站内全部文章，最新的在前。",
       back: "返回",
     },
-    feed: { title: "Wes 的随笔", description: "随笔在这里。" },
+    feed: { title: "Wes 的文章", description: "文章在这里。" },
     note: {
       back: "返回",
       top: "回到顶部",

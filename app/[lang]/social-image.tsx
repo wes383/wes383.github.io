@@ -8,7 +8,7 @@ import { ImageResponse } from "next/og";
  * metadata beside the image, so the card still says which note it is.
  */
 export const socialImageAlt =
-  "Wes Wei — notes on history, technology, and why things are the way they are.";
+  "Wes Wei — essays on history, technology, and why things are the way they are.";
 
 export const socialImageSize = { width: 1200, height: 630 };
 
@@ -49,7 +49,7 @@ export function SocialImage() {
               lineHeight: 1,
             }}
           >
-            Notes
+            Essays
           </div>
           <div
             style={{
@@ -73,7 +73,7 @@ export function SocialImage() {
           }}
         >
           <div style={{ display: "flex" }}>weswei.wesluma.com</div>
-          <div style={{ display: "flex" }}>Essays and notes</div>
+          <div style={{ display: "flex" }}>Long-form, with sources</div>
         </div>
       </div>
     ),
