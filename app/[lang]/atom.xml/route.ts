@@ -14,6 +14,57 @@ const FEED_LANGUAGE: Record<Locale, string> = { en: "en", zh: "zh-CN" };
  * the same way in either language, so it is not in the dictionary. */
 const AUTHOR = "Wes Wei";
 
+/** The parts of a Markdown node this file reads. */
+type MarkdownNode = {
+  type: string;
+  value?: string;
+  children?: MarkdownNode[];
+};
+
+/**
+ * A block that is nothing but a component tag: a capitalised name, whatever
+ * props it takes, closed in the same breath. The raw HTML a caption is written
+ * in opens with a lowercase tag and is not this.
+ */
+const COMPONENT_BLOCK = /^<[A-Z][\w.]*(?:\s[^<>]*)?\/>$/;
+
+/**
+ * Two things in an essay's source are not part of its text. The front matter is
+ * an MDX `export` the page never renders, and the interactive figures are client
+ * components: a feed has no JavaScript to run them, so they would arrive as
+ * dead controls. Both are taken out before the Markdown is converted — the prose
+ * around the figures is written to stand on its own.
+ *
+ * They are taken out of the parsed tree rather than out of the text, so neither
+ * depends on how the line was written: a figure is recognised by its tag
+ * whatever the component is called, and the front matter is the block that
+ * opens the document with `export `, which is where MDX requires it to sit.
+ *
+ * A transformer rather than a function of its own, so that the tree it edits
+ * stays the parser's own type all the way through the pipeline below.
+ */
+function stripForFeed() {
+  return (tree: unknown) => {
+    const root = tree as MarkdownNode;
+
+    root.children = (root.children ?? []).filter((node, index) => {
+      if (node.type === "html") {
+        return !COMPONENT_BLOCK.test(node.value?.trim() ?? "");
+      }
+
+      if (index > 0 || node.type !== "paragraph") return true;
+
+      // `remark-parse` knows nothing of MDX, so there is no `mdxjsEsm` node to
+      // point at: the export arrives as the paragraph it reads as, and opens
+      // with the word it is written with.
+      const first = node.children?.[0];
+      return !(
+        first?.type === "text" && (first.value ?? "").startsWith("export ")
+      );
+    });
+  };
+}
+
 /**
  * Markdown to HTML, with the same extensions the pages are compiled with, so an
  * essay's tables and footnotes come out here the way they do there. Raw HTML is
@@ -28,58 +79,11 @@ const AUTHOR = "Wes Wei";
  * only a reader who knows TeX will follow, but which is at least there.
  */
 const toHtml = unified()
+  .use(remarkParse)
+  .use(remarkGfm)
+  .use(stripForFeed)
   .use(remarkRehype, { allowDangerousHtml: true })
   .use(rehypeStringify, { allowDangerousHtml: true });
-
-/** The same parse, read as nodes rather than converted — see `feedTree`. */
-const markdown = unified().use(remarkParse).use(remarkGfm);
-
-/** The parts of a Markdown node this file reads. */
-type MarkdownNode = {
-  type: string;
-  value?: string;
-  children?: MarkdownNode[];
-  position?: { start: { offset?: number } };
-};
-
-/**
- * A block that is nothing but a component tag: a capitalised name, whatever
- * props it takes, closed in the same breath. The raw HTML a caption is written
- * in opens with a lowercase tag and is not this.
- */
-const COMPONENT_BLOCK = /^<[A-Z][\w.]*(?:\s[^<>]*)?\/>$/;
-
-/**
- * Two things in an essay's source are not part of its text. The front matter is an
- * MDX `export` the page never renders, and the interactive figures are client
- * components: a feed has no JavaScript to run them, so they would arrive as
- * dead controls. Both are taken out before the Markdown is converted — the prose
- * around the figures is written to stand on its own.
- *
- * They are taken out of the parsed tree rather than out of the text, so neither
- * depends on how the line was written: a figure is recognised by its tag
- * whatever the component is called, and the front matter is the block that
- * opens the document with `export `, which is where MDX requires it to sit.
- */
-function feedTree(source: string): MarkdownNode {
-  const tree = markdown.parse(source) as MarkdownNode;
-
-  tree.children = (tree.children ?? []).filter((node, index) => {
-    if (node.type === "html") {
-      return !COMPONENT_BLOCK.test(node.value?.trim() ?? "");
-    }
-
-    if (index > 0 || node.type !== "paragraph") return true;
-
-    // `remark-parse` knows nothing of MDX, so there is no `mdxjsEsm` node to
-    // point at: the export arrives as the paragraph it reads as, and the test
-    // falls back to the source it was cut from.
-    const offset = node.position?.start.offset;
-    return offset === undefined || !source.startsWith("export ", offset);
-  });
-
-  return tree;
-}
 
 function escapeXml(value: string): string {
   return value
@@ -126,7 +130,7 @@ export async function GET(
     const source = getEssaySource(lang, essay.slug);
     if (!source) return "";
 
-    const html = String(toHtml.stringify(toHtml.runSync(feedTree(source))))
+    const html = String(toHtml.processSync(source))
       // The footnote references and their return arrows are the only in-page
       // links an essay writes. Inside a feed reader there is no page for a
       // bare `#id` to belong to, so they carry the essay's own address.
