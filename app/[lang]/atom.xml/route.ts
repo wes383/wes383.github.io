@@ -27,25 +27,59 @@ const AUTHOR = "Wes Wei";
  * formula visible as the author typed it: a `$`-delimited run of TeX, which
  * only a reader who knows TeX will follow, but which is at least there.
  */
-const markdownToHtml = unified()
-  .use(remarkParse)
-  .use(remarkGfm)
+const toHtml = unified()
   .use(remarkRehype, { allowDangerousHtml: true })
   .use(rehypeStringify, { allowDangerousHtml: true });
+
+/** The same parse, read as nodes rather than converted — see `feedTree`. */
+const markdown = unified().use(remarkParse).use(remarkGfm);
+
+/** The parts of a Markdown node this file reads. */
+type MarkdownNode = {
+  type: string;
+  value?: string;
+  children?: MarkdownNode[];
+  position?: { start: { offset?: number } };
+};
+
+/**
+ * A block that is nothing but a component tag: a capitalised name, whatever
+ * props it takes, closed in the same breath. The raw HTML a caption is written
+ * in opens with a lowercase tag and is not this.
+ */
+const COMPONENT_BLOCK = /^<[A-Z][\w.]*(?:\s[^<>]*)?\/>$/;
 
 /**
  * Two things in an essay's source are not part of its text. The front matter is an
  * MDX `export` the page never renders, and the interactive figures are client
  * components: a feed has no JavaScript to run them, so they would arrive as
- * dead controls. Both are taken out before the Markdown is parsed — the prose
+ * dead controls. Both are taken out before the Markdown is converted — the prose
  * around the figures is written to stand on its own.
+ *
+ * They are taken out of the parsed tree rather than out of the text, so neither
+ * depends on how the line was written: a figure is recognised by its tag
+ * whatever the component is called, and the front matter is the block that
+ * opens the document with `export `, which is where MDX requires it to sit.
  */
-const METADATA_EXPORT = /^export\s+const\s+metadata\s*=[\s\S]*?\n\};?\n?/;
+function feedTree(source: string): MarkdownNode {
+  const tree = markdown.parse(source) as MarkdownNode;
 
-// Every client component an essay can embed must be listed here; one left out
-// reaches the feed as a dead tag.
-const INTERACTIVE_FIGURE =
-  /^[ \t]*<(?:DirectionSwitch|ReleaseTimeline|TabletRotation)\b[^>]*\/>[ \t]*\n/gm;
+  tree.children = (tree.children ?? []).filter((node, index) => {
+    if (node.type === "html") {
+      return !COMPONENT_BLOCK.test(node.value?.trim() ?? "");
+    }
+
+    if (index > 0 || node.type !== "paragraph") return true;
+
+    // `remark-parse` knows nothing of MDX, so there is no `mdxjsEsm` node to
+    // point at: the export arrives as the paragraph it reads as, and the test
+    // falls back to the source it was cut from.
+    const offset = node.position?.start.offset;
+    return offset === undefined || !source.startsWith("export ", offset);
+  });
+
+  return tree;
+}
 
 function escapeXml(value: string): string {
   return value
@@ -87,36 +121,31 @@ export async function GET(
   const id = `${siteUrl}/${lang}`;
   const essays = await getAllEssays(lang);
 
-  const entries = await Promise.all(
-    essays.map(async (essay) => {
-      const page = `${list}/${essay.slug}`;
-      const source = getEssaySource(lang, essay.slug);
-      if (!source) return "";
+  const entries = essays.map((essay) => {
+    const page = `${list}/${essay.slug}`;
+    const source = getEssaySource(lang, essay.slug);
+    if (!source) return "";
 
-      const html = String(
-        await markdownToHtml.process(
-          source.replace(METADATA_EXPORT, "").replace(INTERACTIVE_FIGURE, ""),
-        ),
-      )
-        // The footnote references and their return arrows are the only in-page
-        // links an essay writes. Inside a feed reader there is no page for a
-        // bare `#id` to belong to, so they carry the essay's own address.
-        .replace(/href="#/g, `href="${page}#`);
+    const html = String(toHtml.stringify(toHtml.runSync(feedTree(source))))
+      // The footnote references and their return arrows are the only in-page
+      // links an essay writes. Inside a feed reader there is no page for a
+      // bare `#id` to belong to, so they carry the essay's own address.
+      .replace(/href="#/g, `href="${page}#`);
 
-      // The page's own disclosure, carried to the end of the entry: a reader
-      // who never opens the site still reads whole essays here, so the claim
-      // has to travel with the text rather than stay behind on the page it came
-      // from. Small, because it is the essay's footer and not its argument.
-      const disclosure =
-        essay.aiNotice === false
-          ? ""
-          : `\n<p><small>${escapeXml(dict.essay.aiNotice)}</small></p>`;
+    // The page's own disclosure, carried to the end of the entry: a reader
+    // who never opens the site still reads whole essays here, so the claim
+    // has to travel with the text rather than stay behind on the page it came
+    // from. Small, because it is the essay's footer and not its argument.
+    const disclosure =
+      essay.aiNotice === false
+        ? ""
+        : `\n<p><small>${escapeXml(dict.essay.aiNotice)}</small></p>`;
 
-      const date = atomDate(essay.date);
+    const date = atomDate(essay.date);
 
-      // An essay carries one date, so it is both when it was published and when
-      // it last changed — the entries are written once and then left alone.
-      return `
+    // An essay carries one date, so it is both when it was published and when
+    // it last changed — the entries are written once and then left alone.
+    return `
   <entry>
     <title>${escapeXml(essay.title)}</title>
     <link rel="alternate" href="${page}"/>
@@ -126,8 +155,7 @@ export async function GET(
     <summary>${escapeXml(essay.summary ?? "")}</summary>
     <content type="html"><![CDATA[${(html + disclosure).replace(/]]>/g, "]]&gt;")}]]></content>
   </entry>`;
-    }),
-  );
+  });
 
   // The list is newest first, so its head is what the feed was last built from.
   const updated = atomDate(essays[0]?.date ?? "1970-01-01");
