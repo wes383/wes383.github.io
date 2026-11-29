@@ -158,13 +158,6 @@
   outline: none;
 }
 
-/* The same for a heading the contents has jumped to: it takes focus so that the
-   next Tab carries on from that section rather than from the contents, but it is
-   a destination, not a control — see `jumpTo` in `table-of-contents.tsx`. */
-[data-jump-target]:focus-visible {
-  outline: none;
-}
-
 /* The eight cuneiform signs the writing-direction note draws on. It is Noto Sans
    Cuneiform, cut down by Google's own subsetting service to those eight
    codepoints — the whole block would have been 467 KB for a handful of glyphs.

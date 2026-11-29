@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import type { EssayHeading } from "@/lib/essays";
@@ -41,23 +40,6 @@ function undecided() {
  * heading arrives rather than after it has passed.
  */
 const REACHED = 96;
-
-/**
- * How far inside the visible list an entry is brought when it would otherwise
- * sit at an edge, in pixels. It doubles as the band along each edge that counts
- * as "at the edge": an entry deeper than this into the view is left alone. It is
- * kept wider than the fade over the top 40px, so the entry that was scrolled to
- * is never left under it.
- */
-const EDGE = 48;
-
-/**
- * Read at the moment of the jump rather than once at load: a reader can turn the
- * setting on while the essay is open, and the next link should obey it.
- */
-function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /**
  * An essay's contents. Collapsible because a long essay can list a dozen
@@ -107,9 +89,6 @@ export function TableOfContents({
   } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ from: number; scrollTop: number } | null>(null);
-  // Set while the page is carrying the reader to a section, so the column does
-  // not follow it through every section on the way — see `reveal` below.
-  const jumping = useRef(false);
   // The section the reader is in, or `null` while the essay's opening lines —
   // which belong to no section — are on screen.
   const [current, setCurrent] = useState<string | null>(null);
@@ -215,59 +194,6 @@ export function TableOfContents({
     };
   }, [headings]);
 
-  // From `xl` a long contents scrolls inside its own capped column, so the
-  // current entry can be out of sight even though the page is tracking it
-  // correctly. This brings it back only when that happens — an entry still well
-  // inside the view is left where it is — and never touches the page's own
-  // scroll. It glides rather than jumps: a column that snapped an entry into
-  // view every few lines of reading would draw attention to itself on every one.
-  const reveal = useCallback((id: string) => {
-    const element = scroller.current;
-    if (!element) return;
-    // Not capped on a narrow screen, and short enough above `xl`: nothing to do.
-    if (element.scrollHeight <= element.clientHeight) return;
-
-    const link = Array.from(
-      element.querySelectorAll<HTMLAnchorElement>("a[href]"),
-    ).find((anchor) => anchor.getAttribute("href") === `#${id}`);
-    if (!link) return;
-
-    // `getBoundingClientRect` rather than `offsetTop`, since the links are
-    // nested and their offset parent isn't the scrolling box. The column's own
-    // limits do the clamping: the first few entries stay put at the top, and
-    // the last few settle at the foot.
-    const box = element.getBoundingClientRect();
-    const rect = link.getBoundingClientRect();
-
-    // How far the column has to travel, and in which direction — nothing at all
-    // for an entry that is still well inside the visible part.
-    let by = 0;
-    if (rect.top < box.top + EDGE) {
-      by = rect.top - (box.top + EDGE);
-    } else if (rect.bottom > box.bottom - EDGE) {
-      by = rect.bottom - (box.bottom - EDGE);
-    }
-    if (by === 0) return;
-
-    // `scrollTo` rather than assigning `scrollTop`: the bar below is dragged by
-    // writing `scrollTop` on every pointer move, and it must answer the pointer
-    // without a lag. The smoothness belongs to this call, not to the element.
-    element.scrollTo({
-      top: element.scrollTop + by,
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-    });
-  }, []);
-
-  // A jump of several sections moves `current` through each one on the way, and
-  // each of those turns would scroll the column by an entry — which reads as the
-  // contents running after the page. While a jump is in flight the column is
-  // placed once, at the section being jumped to, and left alone until the page
-  // comes to rest.
-  useEffect(() => {
-    if (jumping.current || !current) return;
-    reveal(current);
-  }, [current, reveal]);
-
   function startDrag(event: ReactPointerEvent<HTMLDivElement>) {
     const element = scroller.current;
     if (!element) return;
@@ -294,68 +220,6 @@ export function TableOfContents({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-  }
-
-  /**
-   * A contents link is a move through the essay, and a jump gives that move no
-   * direction: the reader lands somewhere with no sense of having travelled, and
-   * in a long essay no idea whether the section was above or below where they
-   * were. Scrolling there says which, and takes the same time either way.
-   *
-   * It stays an ordinary link underneath. The hash is written by hand because
-   * preventing the default jump also prevents the one that writes it, and the
-   * heading is focused — with `preventScroll`, so focus does not snap to it
-   * ahead of the animation — because the browser's own jump would have moved the
-   * point the next Tab continues from. Without that, Tab after a jump would walk
-   * the contents instead of the essay.
-   */
-  function jumpTo(event: ReactMouseEvent<HTMLAnchorElement>, id: string) {
-    const heading = document.getElementById(id);
-    if (!heading) return;
-
-    // A modified click opens a new tab or window, and the browser's own
-    // navigation is the right one there.
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    event.preventDefault();
-    history.pushState(null, "", `#${id}`);
-
-    // A heading is where the reader lands rather than a control, so it asks not
-    // to draw the site's focus ring — see `[data-jump-target]` in `globals.css`.
-    heading.dataset.jumpTarget = "";
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
-
-    // The column is put in place before the page starts moving, and then left
-    // alone: the entries between here and there are crossed in one movement, and
-    // a column that highlighted each of them would scroll alongside the page.
-    jumping.current = true;
-    reveal(id);
-
-    let settled = 0;
-    const stop = () => {
-      jumping.current = false;
-      window.removeEventListener("scrollend", stop);
-      window.clearTimeout(settled);
-    };
-    // The browser knows when the scroll has come to rest, but not every browser
-    // says so, and a jump the reader interrupts with the wheel never rests where
-    // it was sent. The timer is the one that is guaranteed to run.
-    settled = window.setTimeout(stop, 1200);
-    window.addEventListener("scrollend", stop, { once: true });
-
-    heading.scrollIntoView({
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-      block: "start",
-    });
   }
 
   return (
@@ -415,7 +279,6 @@ export function TableOfContents({
                 <li key={heading.id}>
                   <a
                     href={`#${heading.id}`}
-                    onClick={(event) => jumpTo(event, heading.id)}
                     aria-current={
                       current === heading.id ? "location" : undefined
                     }
@@ -429,7 +292,6 @@ export function TableOfContents({
                         <li key={child.id}>
                           <a
                             href={`#${child.id}`}
-                            onClick={(event) => jumpTo(event, child.id)}
                             aria-current={
                               current === child.id ? "location" : undefined
                             }
