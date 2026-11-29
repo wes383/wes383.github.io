@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { ComponentType } from "react";
+import { cache, type ComponentType } from "react";
 import GithubSlugger from "github-slugger";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -40,8 +40,13 @@ function essaysDirectory(lang: Locale): string {
 
 /**
  * The slugs written in `lang`'s own directory — none at all, if it is empty.
+ *
+ * Read once per render rather than once per essay: resolving one essay's
+ * language asks for the listing, and so does the list, the contents and the
+ * feed, all within the same pass over content the directory cannot change
+ * under.
  */
-function slugsIn(lang: Locale): string[] {
+const slugsIn = cache((lang: Locale): string[] => {
   try {
     return fs
       .readdirSync(essaysDirectory(lang))
@@ -50,7 +55,7 @@ function slugsIn(lang: Locale): string[] {
   } catch {
     return [];
   }
-}
+});
 
 /**
  * Which language actually supplies an essay to a reader browsing `lang`. A
@@ -119,16 +124,21 @@ export async function getAllEssays(lang: Locale): Promise<Essay[]> {
 /**
  * An essay's own Markdown, for the readers of it that work on the source rather
  * than on the page's rendering of it — the contents, and the feed.
+ *
+ * Cached for the render: the contents and the page it sits beside both ask for
+ * it, and the file is up to a few hundred kilobytes.
  */
-export function getEssaySource(lang: Locale, slug: string): string | null {
-  const source = essayLanguage(lang, slug);
-  if (!source) return null;
+export const getEssaySource = cache(
+  (lang: Locale, slug: string): string | null => {
+    const source = essayLanguage(lang, slug);
+    if (!source) return null;
 
-  return fs.readFileSync(
-    path.join(essaysDirectory(source), `${slug}.mdx`),
-    "utf8",
-  );
-}
+    return fs.readFileSync(
+      path.join(essaysDirectory(source), `${slug}.mdx`),
+      "utf8",
+    );
+  },
+);
 
 export type EssayHeading = {
   /** The `id` `rehype-slug` gives this heading in the rendered page. */
