@@ -168,6 +168,7 @@ type Tree = {
   type: string;
   tagName?: string;
   value?: string;
+  properties?: { id?: string; dataFootnotes?: boolean };
   children?: Tree[];
 };
 
@@ -187,6 +188,12 @@ function treeText(node: Tree): string {
 
 /** Every heading in the tree, in document order — a quoted one included. */
 function headingsIn(node: Tree, found: Tree[] = []): Tree[] {
+  // The notes are laid out by the GFM conversion rather than written: the
+  // section it appends ends with a heading that labels the list for a screen
+  // reader. It is not a section of the essay, and nothing in the text leads to
+  // it, so the walk stops at the section instead of reading a heading out of it.
+  if (node.type === "element" && node.properties?.dataFootnotes) return found;
+
   if (node.type === "element" && /^h[1-6]$/.test(node.tagName ?? "")) {
     found.push(node);
   }
@@ -212,10 +219,14 @@ export function getEssayHeadings(lang: Locale, slug: string): EssayHeading[] {
   for (const heading of headingsIn(tree)) {
     const text = treeText(heading).trim();
 
-    // `rehype-slug` numbers repeated slugs in document order, so every heading
-    // has to pass through the slugger — not only the ones the tree displays —
-    // or the two would disagree from the first duplicate onwards.
-    const id = slugger.slug(text);
+    // A heading that already carries an id is left alone by `rehype-slug`, and
+    // costs it no slug — both have to be matched here or the numbering drifts.
+    const given = heading.properties?.id;
+
+    // Otherwise every heading passes the slugger — not only the ones the tree
+    // displays — since `rehype-slug` numbers repeated slugs in document order,
+    // and the two would disagree from the first duplicate onwards.
+    const id = given ?? slugger.slug(text);
     const depth = Number(heading.tagName?.charAt(1));
 
     if (depth === 2) {
