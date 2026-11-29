@@ -2,6 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ComponentType } from "react";
 import GithubSlugger from "github-slugger";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import remarkParse from "remark-parse";
+import remarkRehype from "remark-rehype";
+import { unified } from "unified";
 import { locales, type Locale } from "./i18n";
 
 export type EssayMeta = {
@@ -33,7 +38,9 @@ function essaysDirectory(lang: Locale): string {
   return path.join(contentDirectory, lang, "essays");
 }
 
-/** The slugs written in `lang`'s own directory — none at all, if it is empty. */
+/**
+ * The slugs written in `lang`'s own directory — none at all, if it is empty.
+ */
 function slugsIn(lang: Locale): string[] {
   try {
     return fs
@@ -131,62 +138,75 @@ export type EssayHeading = {
   children: { id: string; text: string }[];
 };
 
-/** Drops inline Markdown, leaving the words a reader would actually see. */
-function toPlainText(markdown: string): string {
-  return markdown
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]*)\]\[[^\]]*\]/g, "$1")
-    .replace(/`([^`]*)`/g, "$1")
-    .replace(/~~(.+?)~~/g, "$1")
-    .replace(/(\*\*|__)(.+?)\1/g, "$2")
-    .replace(/(\*|_)(.+?)\1/g, "$2")
-    .trim();
+/**
+ * The tree an essay's headings are read out of: the page's own parse, stopped
+ * at the point `rehype-slug` runs. Same parser, same GFM and math extensions,
+ * same conversion to elements — so a heading's text here is the text the
+ * slugger on the page sees, whatever syntax that text was written in.
+ *
+ * Raw HTML is the one thing not converted: the page has a `<small>` as an
+ * element, this has it as the string it was typed as.
+ */
+const headingTree = unified()
+  .use(remarkParse)
+  .use(remarkGfm)
+  .use(remarkMath)
+  .use(remarkRehype, { allowDangerousHtml: true });
+
+/** The parts of the converted tree these functions read. */
+type Tree = {
+  type: string;
+  tagName?: string;
+  value?: string;
+  children?: Tree[];
+};
+
+/**
+ * The words under a node, with the markup dropped — what `rehype-slug` reads
+ * with `hast-util-to-string` before it slugs a heading.
+ */
+function treeText(node: Tree): string {
+  if (node.type === "text") return node.value ?? "";
+
+  // Raw HTML reaches the page as elements, whose text counts and whose tags do
+  // not; here it is still one string, so the tags are taken off it.
+  if (node.type === "raw") return (node.value ?? "").replace(/<[^>]*>/g, "");
+
+  return (node.children ?? []).map(treeText).join("");
+}
+
+/** Every heading in the tree, in document order — a quoted one included. */
+function headingsIn(node: Tree, found: Tree[] = []): Tree[] {
+  if (node.type === "element" && /^h[1-6]$/.test(node.tagName ?? "")) {
+    found.push(node);
+  }
+
+  for (const child of node.children ?? []) headingsIn(child, found);
+  return found;
 }
 
 /**
- * The level-two and level-three headings of an essay, read back out of the
- * source. `rehype-slug` derives ids from the same text with the same slugger.
+ * The level-two and level-three headings of an essay, read out of the tree the
+ * page is rendered from. `rehype-slug` derives its ids from the same text with
+ * the same slugger.
  */
 export function getEssayHeadings(lang: Locale, slug: string): EssayHeading[] {
   const contents = getEssaySource(lang, slug);
   if (contents === null) return [];
 
-  // `rehype-slug` numbers repeated slugs in document order, so every heading has
-  // to pass through the slugger — not only the ones the tree displays — or the
-  // two would disagree from the first duplicate onwards.
+  const tree = headingTree.runSync(headingTree.parse(contents)) as Tree;
+
   const slugger = new GithubSlugger();
   const sections: EssayHeading[] = [];
-  let fence: { character: string; length: number } | null = null;
 
-  for (const line of contents.split(/\r?\n/)) {
-    // A fence closes only on the same character, at least as long as the one
-    // that opened it — which is how an essay nests a three-backtick block
-    // inside a four-backtick one.
-    const delimiter = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
-    if (delimiter) {
-      const marker = delimiter[1];
-      if (!fence) {
-        fence = { character: marker[0], length: marker.length };
-      } else if (
-        marker[0] === fence.character &&
-        marker.length >= fence.length &&
-        delimiter[2].trim() === ""
-      ) {
-        fence = null;
-      }
-      continue;
-    }
-    if (fence) continue;
+  for (const heading of headingsIn(tree)) {
+    const text = treeText(heading).trim();
 
-    // Fences are skipped above, so an essay's examples of heading syntax don't
-    // turn into table-of-contents entries.
-    const heading = /^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/.exec(line);
-    if (!heading) continue;
-
-    const text = toPlainText(heading[2]);
+    // `rehype-slug` numbers repeated slugs in document order, so every heading
+    // has to pass through the slugger — not only the ones the tree displays —
+    // or the two would disagree from the first duplicate onwards.
     const id = slugger.slug(text);
-    const depth = heading[1].length;
+    const depth = Number(heading.tagName?.charAt(1));
 
     if (depth === 2) {
       sections.push({ id, text, children: [] });
